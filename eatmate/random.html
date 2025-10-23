@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สุ่มอาหาร 3 อย่าง</title>
+
+  <!-- ลิงก์ไปยังไฟล์ CSS -->
+  <link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Athiti:wght@200;300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@100;200;300;400;500;600;700&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Mitr:wght@200;300;400;500;600;700&family=Pridi:wght@200;300;400;500;600;700&family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+</head>
+</head>
+<body>
+     <div class="maincontent">
+        <div class="content">
+                <a href="index.html"><h1><span class="green">Eat</span><span class="orange">mate</span></h1></a>
+            <div class="nav-right">
+               <a href="index.html"><h2>Home</h2></a>
+               <span class="material-symbols-outlined search-40">search</span>
+               <input class="search-home" type="search" placeholder="ค้นหาเมนูสุขภาพ">
+               <a href="famvorite.html"><span class="material-symbols-outlined favorite">favorite</span></a>
+            </div>
+        </div>
+    </div>
+  <div class="random"><h1>เลือกมื้ออาหารในคลิ๊กเดียว</h1></div>
+  <div class="buttonrandom"><button onclick="randomMenu()">คลิ๊กเลย</button></div>
+
+  <div id="result"></div>
+
+  <script>
+  // ฟังก์ชันสำหรับดึงข้อมูลจากแต่ละหน้า
+  async function fetchProducts(url, selector) {
+    const res = await fetch(url);
+    const text = await res.text();
+    const div = document.createElement("div");
+    div.innerHTML = text;
+
+    // ดึงสินค้าจาก class ที่กำหนด
+    const items = [...div.querySelectorAll(selector)].map(el => ({
+      name: el.querySelector("h2")?.textContent?.trim() || "ไม่มีชื่อ",
+      price: el.querySelector("h3")?.textContent?.trim() || "",
+      img: el.querySelector("img")?.src || "",
+    }));
+
+    return items;
+  }
+
+  async function randomMenu() {
+    // ดึงข้อมูลจาก 3 หน้า (แก้ชื่อไฟล์ตามของจริง)
+    const [drinks, snacks, meals] = await Promise.all([
+      fetchProducts("water.html", ".mealeat-menu"),
+      fetchProducts("snack.html", ".mealeat-menu"),
+      fetchProducts("meal.html", ".mealeat-menu")
+    ]);
+
+    const randomItem = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    const selected = {
+      drink: randomItem(drinks),
+      snack: randomItem(snacks),
+      meal: randomItem(meals)
+    };
+
+    // แสดงผล
+    document.getElementById("result").innerHTML = `
+      <div class="menu-card">
+        <h3>เครื่องดื่ม</h3>
+        <img src="${selected.drink.img}" alt="${selected.drink.name}">
+        <p>${selected.drink.name}</p>
+        <p>${selected.drink.price}</p>
+      </div>
+      <div class="menu-card">
+        <h3>ของทานเล่น</h3>
+        <img src="${selected.snack.img}" alt="${selected.snack.name}">
+        <p>${selected.snack.name}</p>
+        <p>${selected.snack.price}</p>
+      </div>
+      <div class="menu-card">
+        <h3>อาหารจานหลัก</h3>
+        <img src="${selected.meal.img}" alt="${selected.meal.name}">
+        <p>${selected.meal.name}</p>
+        <p>${selected.meal.price}</p>
+      </div>
+    `;
+  }
+  </script>
+</body>
+</html>
